@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer un post</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <h1>Forum JS</h1>
+            <nav>
+                <a href="/">Accueil</a>
+                <a href="/create-post">Créer un post</a>
+                <a href="/logout">Déconnexion</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h2>Nouveau post</h2>
+            <p>Connecté en tant que {{.UserName}}</p>
+
+            {{if .Error}}
+                <p style="color:red; margin-bottom:15px;">{{.Error}}</p>
+            {{end}}
+
+            <form action="/create-post" method="post" class="register-form">
+                <input type="text" name="title" placeholder="Titre du post" required>
+
+                <textarea name="content" placeholder="Contenu du post" rows="8" required></textarea>
+
+                <div>
+                    <p><strong>Catégories :</strong></p>
+                    {{range .Categories}}
+                        <label style="display:block; margin-bottom:8px;">
+                            <input type="checkbox" name="categories" value="{{.ID}}">
+                            {{.Name}}
+                        </label>
+                    {{end}}
+                </div>
+
+                <button type="submit" class="btn primary">Publier</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
