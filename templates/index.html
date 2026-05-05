@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum JS</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <h1>Forum JS</h1>
+            <nav>
+                <a href="/">Accueil</a>
+                <a href="/login">Connexion</a>
+                <a href="/register">Inscription</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h2>Bienvenue sur le forum</h2>
+            <p>
+                Un espace pour échanger, publier des posts, commenter et discuter
+                par catégories.
+            </p>
+            <div class="hero-buttons">
+                <a href="/register" class="btn primary">Créer un compte</a>
+                <a href="/login" class="btn secondary">Se connecter</a>
+            </div>
+        </section>
+
+        <section class="posts-preview">
+            <h3>Derniers sujets</h3>
+
+            <article class="post-card">
+                <h4>Titre du premier post</h4>
+                <p>
+                    Ici tu pourras afficher plus tard le contenu de tes vrais posts
+                    récupérés depuis SQLite.
+                </p>
+                <span class="category">JavaScript</span>
+            </article>
+
+            <article class="post-card">
+                <h4>Deuxième discussion</h4>
+                <p>
+                    Cette zone sert juste de maquette au début pour tester le rendu
+                    HTML/CSS de ton forum.
+                </p>
+                <span class="category">Go</span>
+            </article>
+        </section>
+    </main>
+</body>
+</html>

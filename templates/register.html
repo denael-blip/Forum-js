@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <h1>Forum JS</h1>
+            <nav>
+                <a href="/">Accueil</a>
+                <a href="/login">Connexion</a>
+                <a href="/register">Inscription</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h2>Créer un compte</h2>
+
+            {{if .Error}}
+                <p style="color:red; margin-bottom:15px;">{{.Error}}</p>
+            {{end}}
+
+            <form action="/register" method="post" class="register-form">
+                <input type="text" name="username" placeholder="Nom d'utilisateur" required>
+                <input type="email" name="email" placeholder="Adresse email" required>
+                <input type="password" name="password" placeholder="Mot de passe" required>
+                <button type="submit" class="btn primary">S'inscrire</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
