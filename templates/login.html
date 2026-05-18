@@ -2,15 +2,51 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Connexion</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion - Runeterra Forum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-  <h1>Connexion</h1>
-  <form method="POST" action="/login">
-    <input type="email" name="email" placeholder="Email" required>
-    <input type="password" name="password" placeholder="Mot de passe" required>
-    <button type="submit">Se connecter</button>
-  </form>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">Runeterra Forum</a>
+        <p class="brand-subtitle">Rejoins la communauté des passionnés de Runeterra</p>
+      </div>
+
+      <nav class="main-nav">
+        <a href="/" class="nav-link">Accueil</a>
+        <a href="/register" class="nav-link nav-button">Inscription</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <section class="auth-card">
+      <p class="hero-kicker">Connexion</p>
+      <h1 class="auth-title">Retour sur le forum</h1>
+      <p class="auth-subtitle">Connecte-toi pour publier, commenter et réagir aux discussions de la communauté.</p>
+
+      <form method="POST" action="/login" class="auth-form">
+        <label for="email">Adresse email</label>
+        <input type="email" id="email" name="email" placeholder="ton@email.com" required>
+
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" placeholder="Ton mot de passe" required>
+
+        <button type="submit">Se connecter</button>
+      </form>
+
+      <p class="auth-switch">
+        Pas encore de compte ?
+        <a href="/register">Créer un compte</a>
+      </p>
+    </section>
+  </main>
 </body>
 </html>

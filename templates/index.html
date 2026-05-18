@@ -3,23 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Forum</title>
+  <title>Runeterra Forum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <a href="/" class="brand-link">Forum</a>
-        <p class="brand-subtitle">Discussion, partage et entraide</p>
+        <a href="/" class="brand-link">Runeterra Forum</a>
+        <p class="brand-subtitle">Lore, régions et discussions autour de l’univers de League of Legends</p>
       </div>
 
       <nav class="main-nav">
         <a href="/" class="nav-link">Accueil</a>
         {{if .UserID}}
-          <a href="/create-post" class="nav-link nav-button">Créer un post</a>
-          <a href="/?filter=mine" class="nav-link">Mes posts</a>
-          <a href="/?filter=liked" class="nav-link">Posts likés</a>
+          <a href="/create-post" class="nav-link nav-button">Créer un sujet</a>
+          <a href="/?filter=mine" class="nav-link">Mes sujets</a>
+          <a href="/?filter=liked" class="nav-link">Sujets aimés</a>
           <a href="/logout" class="nav-link">Déconnexion</a>
         {{else}}
           <a href="/login" class="nav-link">Connexion</a>
@@ -32,25 +37,35 @@
   <div class="container page-layout">
     <aside class="sidebar">
       <div class="sidebar-card">
-        <h2 class="sidebar-title">Catégories</h2>
+        <h2 class="sidebar-title">Thèmes</h2>
         <ul class="category-list">
-          <li><a href="/" class="category-link">Toutes</a></li>
+          <li><a href="/" class="category-link">Tous les sujets</a></li>
           {{range .Categories}}
             <li><a href="/?category={{.ID}}" class="category-link">{{.Name}}</a></li>
           {{end}}
         </ul>
       </div>
+
+      <div class="sidebar-card sidebar-card-secondary">
+        <h2 class="sidebar-title">Univers</h2>
+        <p class="sidebar-text">
+          Explore le lore de Runeterra, les régions, les champions, les théories, Arcane et l’actualité autour de League of Legends.
+        </p>
+      </div>
     </aside>
 
     <main class="content">
-      <section class="feed-header">
-        <h1 class="page-title">Derniers posts</h1>
-        <p class="page-subtitle">Retrouve les discussions récentes de la communauté.</p>
+      <section class="hero-panel">
+        <p class="hero-kicker">Forum communautaire inspiré de Runeterra</p>
+        <h1 class="page-title hero-title">Explore les discussions les plus récentes</h1>
+        <p class="page-subtitle hero-subtitle">
+          Débats sur le lore, analyses de régions, théories sur les champions, sujets sur le jeu et échanges entre passionnés.
+        </p>
       </section>
 
       <section class="posts-list">
         {{range .Posts}}
-          <article class="post-card">
+          <article class="post-card runeterra-card">
             <div class="post-card-header">
               <div>
                 <h2 class="post-title">
@@ -58,6 +73,7 @@
                 </h2>
                 <p class="post-meta">Publié par <span>{{.Author}}</span></p>
               </div>
+
               <div class="post-stats">
                 <span>👍 {{.LikeCount}}</span>
                 <span>👎 {{.DislikeCount}}</span>
@@ -79,15 +95,15 @@
                 {{end}}
               </div>
 
-              <a href="/post?id={{.ID}}" class="read-more">Voir le post</a>
+              <a href="/post?id={{.ID}}" class="read-more">Voir la discussion</a>
             </div>
           </article>
         {{else}}
           <div class="empty-state">
-            <h2>Aucun post pour le moment</h2>
-            <p>Commence par créer une première discussion pour lancer le forum.</p>
+            <h2>Aucun sujet pour le moment</h2>
+            <p>Commence une première discussion sur une région, un champion, une théorie ou le jeu League of Legends.</p>
             {{if .UserID}}
-              <a href="/create-post" class="empty-action">Créer un post</a>
+              <a href="/create-post" class="empty-action">Créer un sujet</a>
             {{else}}
               <a href="/login" class="empty-action">Se connecter</a>
             {{end}}
@@ -96,5 +112,12 @@
       </section>
     </main>
   </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Projet étudiant inspiré de l’univers de Runeterra.</p>
+      <p>Non officiel, non affilié à Riot Games.</p>
+    </div>
+  </footer>
 </body>
 </html>

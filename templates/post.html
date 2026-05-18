@@ -2,90 +2,154 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{.Post.Title}}</title>
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-  <a href="/">Retour</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">Forum</a>
+        <p class="brand-subtitle">Discussion, partage et entraide</p>
+      </div>
 
-  <article class="card">
-    <h1>{{.Post.Title}}</h1>
-    <p>{{.Post.Content}}</p>
-    <p><strong>Auteur :</strong> {{.Post.Author}}</p>
-    <p><strong>Likes :</strong> {{.Post.LikeCount}} | <strong>Dislikes :</strong> {{.Post.DislikeCount}}</p>
+      <nav class="main-nav">
+        <a href="/" class="nav-link">Accueil</a>
+        {{if .UserID}}
+          <a href="/create-post" class="nav-link nav-button">Créer un post</a>
+          <a href="/logout" class="nav-link">Déconnexion</a>
+        {{else}}
+          <a href="/login" class="nav-link">Connexion</a>
+          <a href="/register" class="nav-link nav-button">Inscription</a>
+        {{end}}
+      </nav>
+    </div>
+  </header>
 
-    {{if .Post.ImagePath}}
-      <img src="{{.Post.ImagePath}}" alt="image du post">
-    {{end}}
-
-    <div>
-      {{range .Post.Categories}}
-        <span class="badge">{{.Name}}</span>
-      {{end}}
+  <main class="container post-page">
+    <div class="post-page-top">
+      <a href="/" class="back-link">← Retour à l’accueil</a>
     </div>
 
-    {{if .UserID}}
-      <form action="/like-post" method="POST">
-        <input type="hidden" name="post_id" value="{{.Post.ID}}">
-        <button type="submit">Like</button>
-      </form>
+    <article class="post-card post-detail-card">
+      <div class="post-card-header">
+        <div>
+          <h1 class="page-title post-detail-title">{{.Post.Title}}</h1>
+          <p class="post-meta">
+            Publié par <span>{{.Post.Author}}</span>
+          </p>
+        </div>
 
-      <form action="/dislike-post" method="POST">
-        <input type="hidden" name="post_id" value="{{.Post.ID}}">
-        <button type="submit">Dislike</button>
-      </form>
-    {{end}}
+        <div class="post-stats">
+          <span>👍 {{.Post.LikeCount}}</span>
+          <span>👎 {{.Post.DislikeCount}}</span>
+        </div>
+      </div>
 
-    {{if .CanDelete}}
-      <form action="/delete-post" method="POST">
-        <input type="hidden" name="post_id" value="{{.Post.ID}}">
-        <button type="submit">Supprimer le post</button>
-      </form>
-    {{end}}
-  </article>
+      <p class="post-content">{{.Post.Content}}</p>
 
-  <section>
-    <h2>Commentaires</h2>
+      {{if .Post.ImagePath}}
+        <div class="post-image-wrapper">
+          <img src="{{.Post.ImagePath}}" alt="image du post" class="post-image">
+        </div>
+      {{end}}
 
-    {{if .UserID}}
-      <form action="/comment" method="POST">
-        <input type="hidden" name="post_id" value="{{.Post.ID}}">
-        <textarea name="content" required></textarea>
-        <button type="submit">Commenter</button>
-      </form>
-    {{end}}
+      <div class="post-footer">
+        <div class="badges">
+          {{range .Post.Categories}}
+            <span class="badge">{{.Name}}</span>
+          {{end}}
+        </div>
 
-    {{range .Comments}}
-      <div class="card">
-        <p>{{.Content}}</p>
-        <p><strong>Auteur :</strong> {{.Author}}</p>
-        <p><strong>Likes :</strong> {{.LikeCount}} | <strong>Dislikes :</strong> {{.DislikeCount}}</p>
+        {{if .UserID}}
+          <div class="action-row">
+            <form action="/like-post" method="POST" class="inline-form">
+              <input type="hidden" name="post_id" value="{{.Post.ID}}">
+              <button type="submit" class="action-btn">Like</button>
+            </form>
 
-        {{if $.UserID}}
-          <form action="/like-comment" method="POST">
-            <input type="hidden" name="comment_id" value="{{.ID}}">
-            <input type="hidden" name="post_id" value="{{$.Post.ID}}">
-            <button type="submit">Like</button>
-          </form>
+            <form action="/dislike-post" method="POST" class="inline-form">
+              <input type="hidden" name="post_id" value="{{.Post.ID}}">
+              <button type="submit" class="action-btn action-btn-secondary">Dislike</button>
+            </form>
 
-          <form action="/dislike-comment" method="POST">
-            <input type="hidden" name="comment_id" value="{{.ID}}">
-            <input type="hidden" name="post_id" value="{{$.Post.ID}}">
-            <button type="submit">Dislike</button>
-          </form>
-        {{end}}
-
-        {{if .CanDelete}}
-          <form action="/delete-comment" method="POST">
-            <input type="hidden" name="comment_id" value="{{.ID}}">
-            <input type="hidden" name="post_id" value="{{$.Post.ID}}">
-            <button type="submit">Supprimer</button>
-          </form>
+            {{if .CanDelete}}
+              <form action="/delete-post" method="POST" class="inline-form">
+                <input type="hidden" name="post_id" value="{{.Post.ID}}">
+                <button type="submit" class="action-btn action-btn-danger">Supprimer le post</button>
+              </form>
+            {{end}}
+          </div>
         {{end}}
       </div>
-    {{else}}
-      <p>Aucun commentaire.</p>
-    {{end}}
-  </section>
+    </article>
+
+    <section class="comments-section">
+      <div class="feed-header">
+        <h2 class="page-title comments-title">Commentaires</h2>
+        <p class="page-subtitle">Retrouve les réactions et participe à la discussion.</p>
+      </div>
+
+      {{if .UserID}}
+        <form action="/comment" method="POST" class="comment-form">
+          <input type="hidden" name="post_id" value="{{.Post.ID}}">
+          <label for="content">Ajouter un commentaire</label>
+          <textarea id="content" name="content" placeholder="Écris ton commentaire ici..." required></textarea>
+          <button type="submit">Commenter</button>
+        </form>
+      {{else}}
+        <div class="empty-state compact-empty">
+          <p>Connecte-toi pour commenter, liker ou interagir avec cette discussion.</p>
+          <a href="/login" class="empty-action">Se connecter</a>
+        </div>
+      {{end}}
+
+      <div class="comments-list">
+        {{range .Comments}}
+          <article class="post-card comment-card">
+            <div class="comment-head">
+              <p class="post-meta">Auteur : <span>{{.Author}}</span></p>
+              <div class="post-stats">
+                <span>👍 {{.LikeCount}}</span>
+                <span>👎 {{.DislikeCount}}</span>
+              </div>
+            </div>
+
+            <p class="post-content">{{.Content}}</p>
+
+            {{if $.UserID}}
+              <div class="action-row">
+                <form action="/like-comment" method="POST" class="inline-form">
+                  <input type="hidden" name="comment_id" value="{{.ID}}">
+                  <input type="hidden" name="post_id" value="{{$.Post.ID}}">
+                  <button type="submit" class="action-btn">Like</button>
+                </form>
+
+                <form action="/dislike-comment" method="POST" class="inline-form">
+                  <input type="hidden" name="comment_id" value="{{.ID}}">
+                  <input type="hidden" name="post_id" value="{{$.Post.ID}}">
+                  <button type="submit" class="action-btn action-btn-secondary">Dislike</button>
+                </form>
+
+                {{if .CanDelete}}
+                  <form action="/delete-comment" method="POST" class="inline-form">
+                    <input type="hidden" name="comment_id" value="{{.ID}}">
+                    <input type="hidden" name="post_id" value="{{$.Post.ID}}">
+                    <button type="submit" class="action-btn action-btn-danger">Supprimer</button>
+                  </form>
+                {{end}}
+              </div>
+            {{end}}
+          </article>
+        {{else}}
+          <div class="empty-state compact-empty">
+            <h2>Aucun commentaire</h2>
+            <p>Sois le premier à répondre à cette discussion.</p>
+          </div>
+        {{end}}
+      </div>
+    </section>
+  </main>
 </body>
 </html>
