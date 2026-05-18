@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"html/template"
 	"io"
 	"net/http"
@@ -24,8 +25,8 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	query := `
 	SELECT p.id, p.user_id, p.title, p.content, COALESCE(p.image_path,''), u.username, p.created_at,
-	(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.value = 1),
-	(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.value = -1)
+	(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.is_like = 1),
+	(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.is_like = -1)
 	FROM posts p
 	JOIN users u ON p.user_id = u.id
 	`
@@ -39,7 +40,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	case "liked":
 		if userID != "" {
-			query += ` JOIN post_likes pl2 ON pl2.post_id = p.id WHERE pl2.user_id = ? AND pl2.value = 1`
+			query += ` JOIN post_likes pl2 ON pl2.post_id = p.id WHERE pl2.user_id = ? AND pl2.is_like = 1`
 			args = append(args, userID)
 		}
 	}
@@ -63,6 +64,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := database.DB.Query(query, args...)
 	if err != nil {
+		fmt.Println("Erreur SQL HomeHandler:", err)
 		http.Error(w, "Erreur serveur", http.StatusInternalServerError)
 		return
 	}
@@ -76,6 +78,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 			&p.Author, &p.CreatedAt, &p.LikeCount, &p.DislikeCount,
 		)
 		if err != nil {
+			fmt.Println("Erreur scan post:", err)
 			continue
 		}
 		p.Categories = getCategoriesByPostID(p.ID)
@@ -96,11 +99,13 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
+		fmt.Println("Erreur parse templates/index.html:", err)
 		http.Error(w, "Erreur chargement template", http.StatusInternalServerError)
 		return
 	}
 
 	if err := tmpl.Execute(w, data); err != nil {
+		fmt.Println("Erreur execute templates/index.html:", err)
 		http.Error(w, "Erreur affichage page", http.StatusInternalServerError)
 		return
 	}
@@ -122,11 +127,13 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 		tmpl, err := template.ParseFiles("templates/create-post.html")
 		if err != nil {
+			fmt.Println("Erreur parse templates/create-post.html:", err)
 			http.Error(w, "Erreur chargement template", http.StatusInternalServerError)
 			return
 		}
 
 		if err := tmpl.Execute(w, data); err != nil {
+			fmt.Println("Erreur execute templates/create-post.html:", err)
 			http.Error(w, "Erreur affichage page", http.StatusInternalServerError)
 		}
 		return
@@ -191,15 +198,19 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		postID, userID, title, content, imagePath, time.Now(),
 	)
 	if err != nil {
+		fmt.Println("Erreur insertion post:", err)
 		http.Error(w, "Erreur création post", http.StatusInternalServerError)
 		return
 	}
 
 	for _, catID := range categoryIDs {
-		_, _ = database.DB.Exec(
+		_, err := database.DB.Exec(
 			`INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)`,
 			postID, catID,
 		)
+		if err != nil {
+			fmt.Println("Erreur insertion post_categories:", err)
+		}
 	}
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
@@ -212,13 +223,14 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 	var post models.Post
 	err := database.DB.QueryRow(`
 		SELECT p.id, p.user_id, p.title, p.content, COALESCE(p.image_path,''), u.username, p.created_at,
-		(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.value = 1),
-		(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.value = -1)
+		(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.is_like = 1),
+		(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.is_like = -1)
 		FROM posts p
 		JOIN users u ON p.user_id = u.id
 		WHERE p.id = ?`, postID).
 		Scan(&post.ID, &post.UserID, &post.Title, &post.Content, &post.ImagePath, &post.Author, &post.CreatedAt, &post.LikeCount, &post.DislikeCount)
 	if err != nil {
+		fmt.Println("Erreur récupération post:", err)
 		http.NotFound(w, r)
 		return
 	}
@@ -227,13 +239,14 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := database.DB.Query(`
 		SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at,
-		(SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.value = 1),
-		(SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.value = -1)
+		(SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.is_like = 1),
+		(SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.is_like = -1)
 		FROM comments c
 		JOIN users u ON u.id = c.user_id
 		WHERE c.post_id = ?
 		ORDER BY c.created_at DESC`, postID)
 	if err != nil {
+		fmt.Println("Erreur récupération commentaires:", err)
 		http.Error(w, "Erreur serveur", http.StatusInternalServerError)
 		return
 	}
@@ -262,11 +275,13 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 
 	tmpl, err := template.ParseFiles("templates/post.html")
 	if err != nil {
+		fmt.Println("Erreur parse templates/post.html:", err)
 		http.Error(w, "Erreur chargement template", http.StatusInternalServerError)
 		return
 	}
 
 	if err := tmpl.Execute(w, data); err != nil {
+		fmt.Println("Erreur execute templates/post.html:", err)
 		http.Error(w, "Erreur affichage page", http.StatusInternalServerError)
 		return
 	}
@@ -275,6 +290,7 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 func getAllCategories() []models.Category {
 	rows, err := database.DB.Query(`SELECT id, name FROM categories ORDER BY name`)
 	if err != nil {
+		fmt.Println("Erreur getAllCategories:", err)
 		return nil
 	}
 	defer rows.Close()
@@ -296,6 +312,7 @@ func getCategoriesByPostID(postID string) []models.Category {
 		JOIN post_categories pc ON pc.category_id = c.id
 		WHERE pc.post_id = ?`, postID)
 	if err != nil {
+		fmt.Println("Erreur getCategoriesByPostID:", err)
 		return nil
 	}
 	defer rows.Close()
