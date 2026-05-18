@@ -1,50 +1,55 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Créer un post</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créer un post</title>
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <header>
-        <div class="container header-content">
-            <h1>Forum JS</h1>
-            <nav>
-                <a href="/">Accueil</a>
-                <a href="/create-post">Créer un post</a>
-                <a href="/logout">Déconnexion</a>
-            </nav>
-        </div>
-    </header>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">Forum</a>
+        <p class="brand-subtitle">Créer une nouvelle discussion</p>
+      </div>
 
-    <main class="container">
-        <section class="hero">
-            <h2>Nouveau post</h2>
-            <p>Connecté en tant que {{.UserName}}</p>
+      <nav class="main-nav">
+        <a href="/" class="nav-link">Accueil</a>
+        <a href="/create-post" class="nav-link nav-button">Créer un post</a>
+        <a href="/logout" class="nav-link">Déconnexion</a>
+      </nav>
+    </div>
+  </header>
 
-            {{if .Error}}
-                <p style="color:red; margin-bottom:15px;">{{.Error}}</p>
-            {{end}}
+  <main class="container" style="padding: 32px 0 48px;">
+    <section class="feed-header">
+      <h1 class="page-title">Créer un post</h1>
+      <p class="page-subtitle">Partage une question, une idée ou un sujet avec la communauté.</p>
+    </section>
 
-            <form action="/create-post" method="post" class="register-form">
-                <input type="text" name="title" placeholder="Titre du post" required>
+    <form action="/create-post" method="POST" enctype="multipart/form-data">
+      <label for="title">Titre</label>
+      <input type="text" id="title" name="title" placeholder="Titre du post" required>
 
-                <textarea name="content" placeholder="Contenu du post" rows="8" required></textarea>
+      <label for="content">Contenu</label>
+      <textarea id="content" name="content" placeholder="Écris ton message ici..." required></textarea>
 
-                <div>
-                    <p><strong>Catégories :</strong></p>
-                    {{range .Categories}}
-                        <label style="display:block; margin-bottom:8px;">
-                            <input type="checkbox" name="categories" value="{{.ID}}">
-                            {{.Name}}
-                        </label>
-                    {{end}}
-                </div>
+      <label for="categories">Catégories</label>
+      <div class="badges" style="margin: 8px 0 16px;">
+        {{range .Categories}}
+          <label class="badge" style="cursor: pointer;">
+            <input type="checkbox" name="categories" value="{{.ID}}" style="width:auto; margin:0 8px 0 0;">
+            {{.Name}}
+          </label>
+        {{end}}
+      </div>
 
-                <button type="submit" class="btn primary">Publier</button>
-            </form>
-        </section>
-    </main>
+      <label for="image">Image (optionnelle)</label>
+      <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.gif">
+
+      <button type="submit">Publier</button>
+    </form>
+  </main>
 </body>
 </html>

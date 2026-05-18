@@ -3,7 +3,6 @@ package database
 import (
 	"database/sql"
 	"log"
-	"os"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -11,19 +10,10 @@ import (
 var DB *sql.DB
 
 func InitDB() {
-	err := os.MkdirAll("database", 0755)
+	var err error
+	DB, err = sql.Open("sqlite3", "./forum.db")
 	if err != nil {
-		log.Fatal("Erreur création dossier database:", err)
-	}
-
-	DB, err = sql.Open("sqlite3", "./database/forum.db")
-	if err != nil {
-		log.Fatal("Erreur ouverture BDD:", err)
-	}
-
-	_, err = DB.Exec(`PRAGMA foreign_keys = ON;`)
-	if err != nil {
-		log.Fatal("Erreur activation foreign keys:", err)
+		log.Fatal(err)
 	}
 
 	createTables()
@@ -35,107 +25,75 @@ func createTables() {
 			id TEXT PRIMARY KEY,
 			username TEXT NOT NULL UNIQUE,
 			email TEXT NOT NULL UNIQUE,
-			password_hash TEXT NOT NULL,
-			role TEXT NOT NULL DEFAULT 'user',
-			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+			password TEXT NOT NULL
 		);`,
-
 		`CREATE TABLE IF NOT EXISTS sessions (
 			id TEXT PRIMARY KEY,
-			user_id TEXT NOT NULL UNIQUE,
+			user_id TEXT NOT NULL,
 			expires_at DATETIME NOT NULL,
-			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+			FOREIGN KEY(user_id) REFERENCES users(id)
 		);`,
-
-		`CREATE TABLE IF NOT EXISTS categories (
-			id TEXT PRIMARY KEY,
-			name TEXT NOT NULL UNIQUE,
-			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-		);`,
-
 		`CREATE TABLE IF NOT EXISTS posts (
 			id TEXT PRIMARY KEY,
 			user_id TEXT NOT NULL,
 			title TEXT NOT NULL,
 			content TEXT NOT NULL,
 			image_path TEXT,
-			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at DATETIME,
-			FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+			created_at DATETIME NOT NULL,
+			FOREIGN KEY(user_id) REFERENCES users(id)
 		);`,
-
+		`CREATE TABLE IF NOT EXISTS categories (
+			id TEXT PRIMARY KEY,
+			name TEXT NOT NULL UNIQUE
+		);`,
 		`CREATE TABLE IF NOT EXISTS post_categories (
 			post_id TEXT NOT NULL,
 			category_id TEXT NOT NULL,
-			PRIMARY KEY (post_id, category_id),
-			FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-			FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+			PRIMARY KEY(post_id, category_id),
+			FOREIGN KEY(post_id) REFERENCES posts(id),
+			FOREIGN KEY(category_id) REFERENCES categories(id)
 		);`,
-
 		`CREATE TABLE IF NOT EXISTS comments (
 			id TEXT PRIMARY KEY,
 			post_id TEXT NOT NULL,
 			user_id TEXT NOT NULL,
 			content TEXT NOT NULL,
-			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at DATETIME,
-			FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-			FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+			created_at DATETIME NOT NULL,
+			FOREIGN KEY(post_id) REFERENCES posts(id),
+			FOREIGN KEY(user_id) REFERENCES users(id)
 		);`,
-
-		`CREATE TABLE IF NOT EXISTS post_votes (
-			id TEXT PRIMARY KEY,
+		`CREATE TABLE IF NOT EXISTS post_likes (
+			user_id TEXT NOT NULL,
 			post_id TEXT NOT NULL,
-			user_id TEXT NOT NULL,
-			value INTEGER NOT NULL CHECK (value IN (-1, 1)),
-			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			UNIQUE(post_id, user_id),
-			FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-			FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+			value INTEGER NOT NULL,
+			PRIMARY KEY(user_id, post_id),
+			FOREIGN KEY(user_id) REFERENCES users(id),
+			FOREIGN KEY(post_id) REFERENCES posts(id)
 		);`,
-
-		`CREATE TABLE IF NOT EXISTS comment_votes (
-			id TEXT PRIMARY KEY,
-			comment_id TEXT NOT NULL,
+		`CREATE TABLE IF NOT EXISTS comment_likes (
 			user_id TEXT NOT NULL,
-			value INTEGER NOT NULL CHECK (value IN (-1, 1)),
-			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			UNIQUE(comment_id, user_id),
-			FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
-			FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+			comment_id TEXT NOT NULL,
+			value INTEGER NOT NULL,
+			PRIMARY KEY(user_id, comment_id),
+			FOREIGN KEY(user_id) REFERENCES users(id),
+			FOREIGN KEY(comment_id) REFERENCES comments(id)
 		);`,
 	}
 
-	for _, query := range queries {
-		_, err := DB.Exec(query)
+	for _, q := range queries {
+		_, err := DB.Exec(q)
 		if err != nil {
-			log.Fatal("Erreur création table:", err)
+			log.Fatal(err)
 		}
 	}
 
-	insertDefaultCategories()
+	seedCategories()
 }
 
-func insertDefaultCategories() {
-	categories := []struct {
-		ID   string
-		Name string
-	}{
-		{"cat-1", "Golang"},
-		{"cat-2", "JavaScript"},
-		{"cat-3", "HTML/CSS"},
-		{"cat-4", "Base de données"},
-		{"cat-5", "Cybersécurité"},
-	}
+func seedCategories() {
+	categories := []string{"General", "Go", "Web", "Security"}
 
-	for _, category := range categories {
-		_, err := DB.Exec(`
-			INSERT OR IGNORE INTO categories (id, name)
-			VALUES (?, ?)
-		`, category.ID, category.Name)
-		if err != nil {
-			log.Println("Erreur insertion catégorie:", err)
-		}
+	for _, name := range categories {
+		_, _ = DB.Exec(`INSERT OR IGNORE INTO categories (id, name) VALUES (lower(replace(?, ' ', '-')), ?)`, name, name)
 	}
 }

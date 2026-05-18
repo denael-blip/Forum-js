@@ -1,57 +1,100 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forum JS</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forum</title>
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <header>
-        <div class="container header-content">
-            <h1>Forum JS</h1>
-            <nav>
-                <a href="/">Accueil</a>
-                <a href="/login">Connexion</a>
-                <a href="/register">Inscription</a>
-            </nav>
-        </div>
-    </header>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="brand-link">Forum</a>
+        <p class="brand-subtitle">Discussion, partage et entraide</p>
+      </div>
 
-    <main class="container">
-        <section class="hero">
-            <h2>Bienvenue sur le forum</h2>
-            <p>
-                Un espace pour échanger, publier des posts, commenter et discuter
-                par catégories.
-            </p>
-            <div class="hero-buttons">
-                <a href="/register" class="btn primary">Créer un compte</a>
-                <a href="/login" class="btn secondary">Se connecter</a>
+      <nav class="main-nav">
+        <a href="/" class="nav-link">Accueil</a>
+        {{if .UserID}}
+          <a href="/create-post" class="nav-link nav-button">Créer un post</a>
+          <a href="/?filter=mine" class="nav-link">Mes posts</a>
+          <a href="/?filter=liked" class="nav-link">Posts likés</a>
+          <a href="/logout" class="nav-link">Déconnexion</a>
+        {{else}}
+          <a href="/login" class="nav-link">Connexion</a>
+          <a href="/register" class="nav-link nav-button">Inscription</a>
+        {{end}}
+      </nav>
+    </div>
+  </header>
+
+  <div class="container page-layout">
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h2 class="sidebar-title">Catégories</h2>
+        <ul class="category-list">
+          <li><a href="/" class="category-link">Toutes</a></li>
+          {{range .Categories}}
+            <li><a href="/?category={{.ID}}" class="category-link">{{.Name}}</a></li>
+          {{end}}
+        </ul>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="feed-header">
+        <h1 class="page-title">Derniers posts</h1>
+        <p class="page-subtitle">Retrouve les discussions récentes de la communauté.</p>
+      </section>
+
+      <section class="posts-list">
+        {{range .Posts}}
+          <article class="post-card">
+            <div class="post-card-header">
+              <div>
+                <h2 class="post-title">
+                  <a href="/post?id={{.ID}}">{{.Title}}</a>
+                </h2>
+                <p class="post-meta">Publié par <span>{{.Author}}</span></p>
+              </div>
+              <div class="post-stats">
+                <span>👍 {{.LikeCount}}</span>
+                <span>👎 {{.DislikeCount}}</span>
+              </div>
             </div>
-        </section>
 
-        <section class="posts-preview">
-            <h3>Derniers sujets</h3>
+            <p class="post-content">{{.Content}}</p>
 
-            <article class="post-card">
-                <h4>Titre du premier post</h4>
-                <p>
-                    Ici tu pourras afficher plus tard le contenu de tes vrais posts
-                    récupérés depuis SQLite.
-                </p>
-                <span class="category">JavaScript</span>
-            </article>
+            {{if .ImagePath}}
+              <div class="post-image-wrapper">
+                <img src="{{.ImagePath}}" alt="image du post" class="post-image">
+              </div>
+            {{end}}
 
-            <article class="post-card">
-                <h4>Deuxième discussion</h4>
-                <p>
-                    Cette zone sert juste de maquette au début pour tester le rendu
-                    HTML/CSS de ton forum.
-                </p>
-                <span class="category">Go</span>
-            </article>
-        </section>
+            <div class="post-footer">
+              <div class="badges">
+                {{range .Categories}}
+                  <span class="badge">{{.Name}}</span>
+                {{end}}
+              </div>
+
+              <a href="/post?id={{.ID}}" class="read-more">Voir le post</a>
+            </div>
+          </article>
+        {{else}}
+          <div class="empty-state">
+            <h2>Aucun post pour le moment</h2>
+            <p>Commence par créer une première discussion pour lancer le forum.</p>
+            {{if .UserID}}
+              <a href="/create-post" class="empty-action">Créer un post</a>
+            {{else}}
+              <a href="/login" class="empty-action">Se connecter</a>
+            {{end}}
+          </div>
+        {{end}}
+      </section>
     </main>
+  </div>
 </body>
 </html>
