@@ -25,8 +25,8 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	query := `
 	SELECT p.id, p.user_id, p.title, p.content, COALESCE(p.image_path,''), u.username, p.created_at,
-	(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.is_like = 1),
-	(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.is_like = -1)
+	(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.value = 1),
+	(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.value = -1)
 	FROM posts p
 	JOIN users u ON p.user_id = u.id
 	`
@@ -40,7 +40,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	case "liked":
 		if userID != "" {
-			query += ` JOIN post_likes pl2 ON pl2.post_id = p.id WHERE pl2.user_id = ? AND pl2.is_like = 1`
+			query += ` JOIN post_likes pl2 ON pl2.post_id = p.id WHERE pl2.user_id = ? AND pl2.value = 1`
 			args = append(args, userID)
 		}
 	}
@@ -223,8 +223,8 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 	var post models.Post
 	err := database.DB.QueryRow(`
 		SELECT p.id, p.user_id, p.title, p.content, COALESCE(p.image_path,''), u.username, p.created_at,
-		(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.is_like = 1),
-		(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.is_like = -1)
+		(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.value = 1),
+		(SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id AND pl.value = -1)
 		FROM posts p
 		JOIN users u ON p.user_id = u.id
 		WHERE p.id = ?`, postID).
@@ -239,8 +239,8 @@ func ViewPostHandler(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := database.DB.Query(`
 		SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at,
-		(SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.is_like = 1),
-		(SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.is_like = -1)
+		(SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.value = 1),
+		(SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = c.id AND cl.value = -1)
 		FROM comments c
 		JOIN users u ON u.id = c.user_id
 		WHERE c.post_id = ?

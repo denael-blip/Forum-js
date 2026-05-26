@@ -715,3 +715,33 @@ button {
     width: 100%;
   }
 }
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.secondary-map-action {
+  background: transparent;
+  border: 1px solid rgba(201, 168, 97, 0.55);
+  color: #f4e7c1;
+}
+
+.secondary-map-action:hover {
+  background: rgba(201, 168, 97, 0.12);
+  border-color: rgba(201, 168, 97, 0.85);
+}
+
+.sidebar-map-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: #d4b36a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sidebar-map-link:hover {
+  color: #f0d48f;
+  text-decoration: underline;
+}

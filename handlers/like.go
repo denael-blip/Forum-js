@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 
 	"forum/database"
@@ -31,8 +32,20 @@ func handlePostReaction(w http.ResponseWriter, r *http.Request, value int) {
 	}
 
 	postID := r.FormValue("post_id")
-	_, _ = database.DB.Exec(`INSERT OR REPLACE INTO post_likes (user_id, post_id, value) VALUES (?, ?, ?)`,
-		userID, postID, value)
+	if postID == "" {
+		http.Error(w, "Post introuvable", http.StatusBadRequest)
+		return
+	}
+
+	_, err = database.DB.Exec(
+		`INSERT OR REPLACE INTO post_likes (user_id, post_id, value) VALUES (?, ?, ?)`,
+		userID, postID, value,
+	)
+	if err != nil {
+		log.Println("Erreur handlePostReaction:", err)
+		http.Error(w, "Erreur serveur", http.StatusInternalServerError)
+		return
+	}
 
 	http.Redirect(w, r, "/post?id="+postID, http.StatusSeeOther)
 }
@@ -47,8 +60,20 @@ func handleCommentReaction(w http.ResponseWriter, r *http.Request, value int) {
 	commentID := r.FormValue("comment_id")
 	postID := r.FormValue("post_id")
 
-	_, _ = database.DB.Exec(`INSERT OR REPLACE INTO comment_likes (user_id, comment_id, value) VALUES (?, ?, ?)`,
-		userID, commentID, value)
+	if commentID == "" || postID == "" {
+		http.Error(w, "Commentaire ou post introuvable", http.StatusBadRequest)
+		return
+	}
+
+	_, err = database.DB.Exec(
+		`INSERT OR REPLACE INTO comment_likes (user_id, comment_id, value) VALUES (?, ?, ?)`,
+		userID, commentID, value,
+	)
+	if err != nil {
+		log.Println("Erreur handleCommentReaction:", err)
+		http.Error(w, "Erreur serveur", http.StatusInternalServerError)
+		return
+	}
 
 	http.Redirect(w, r, "/post?id="+postID, http.StatusSeeOther)
 }

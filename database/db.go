@@ -77,7 +77,7 @@ func createTables() {
 		`CREATE TABLE IF NOT EXISTS post_likes (
 			user_id TEXT NOT NULL,
 			post_id TEXT NOT NULL,
-			is_like INTEGER NOT NULL,
+			value INTEGER NOT NULL,
 			PRIMARY KEY (user_id, post_id),
 			FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
 			FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
@@ -86,7 +86,7 @@ func createTables() {
 		`CREATE TABLE IF NOT EXISTS comment_likes (
 			user_id TEXT NOT NULL,
 			comment_id TEXT NOT NULL,
-			is_like INTEGER NOT NULL,
+			value INTEGER NOT NULL,
 			PRIMARY KEY (user_id, comment_id),
 			FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
 			FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE
@@ -103,37 +103,30 @@ func createTables() {
 
 func seedCategories() {
 	categoryNames := []string{
-		"Lore de Runeterra",
 		"League of Legends",
 		"Champions",
-		"Théories & spéculations",
-		"Arcane",
+		"Items",
+		"Secrets in-game",
+		"Runeterra",
+		"Bandle City",
 		"Demacia",
+		"Freljord",
 		"Noxus",
 		"Ionia",
-		"Freljord",
-		"Piltover & Zaun",
+		"Piltover",
+		"Zaun",
 		"Bilgewater",
 		"Shadow Isles",
 		"Shurima",
 		"Targon",
 		"Ixtal",
-		"Bandle City",
 		"Void",
-	}
-
-	oldToNew := map[string]string{
-		"General":  "Lore de Runeterra",
-		"Go":       "League of Legends",
-		"Security": "Champions",
-		"Web":      "Théories & spéculations",
-	}
-
-	for oldName, newName := range oldToNew {
-		_, err := DB.Exec(`UPDATE categories SET name = ? WHERE name = ?`, newName, oldName)
-		if err != nil {
-			log.Println("Erreur mise à jour catégorie :", err)
-		}
+		"Lore et théorie",
+		"Bandes dessinées",
+		"Livres",
+		"Films et séries",
+		"Arcane",
+		"Théories des fans",
 	}
 
 	for _, name := range categoryNames {

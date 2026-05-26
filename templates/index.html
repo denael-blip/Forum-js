@@ -21,6 +21,8 @@
 
       <nav class="main-nav">
         <a href="/" class="nav-link">Accueil</a>
+        <a href="https://map.leagueoflegends.com/fr_FR/" target="_blank" rel="noopener noreferrer" class="nav-link nav-button">Carte de Runeterra</a>
+
         {{if .UserID}}
           <a href="/create-post" class="nav-link nav-button">Créer un sujet</a>
           <a href="/?filter=mine" class="nav-link">Mes sujets</a>
@@ -51,6 +53,9 @@
         <p class="sidebar-text">
           Explore le lore de Runeterra, les régions, les champions, les théories, Arcane et l’actualité autour de League of Legends.
         </p>
+        <a href="https://map.leagueoflegends.com/fr_FR/" target="_blank" rel="noopener noreferrer" class="sidebar-map-link">
+          Ouvrir la carte officielle
+        </a>
       </div>
     </aside>
 
@@ -61,6 +66,12 @@
         <p class="page-subtitle hero-subtitle">
           Débats sur le lore, analyses de régions, théories sur les champions, sujets sur le jeu et échanges entre passionnés.
         </p>
+
+        <div class="hero-actions">
+          <a href="https://map.leagueoflegends.com/fr_FR/" target="_blank" rel="noopener noreferrer" class="empty-action">
+            Explorer la carte interactive
+          </a>
+        </div>
       </section>
 
       <section class="posts-list">
@@ -102,11 +113,17 @@
           <div class="empty-state">
             <h2>Aucun sujet pour le moment</h2>
             <p>Commence une première discussion sur une région, un champion, une théorie ou le jeu League of Legends.</p>
-            {{if .UserID}}
-              <a href="/create-post" class="empty-action">Créer un sujet</a>
-            {{else}}
-              <a href="/login" class="empty-action">Se connecter</a>
-            {{end}}
+            <div class="hero-actions">
+              {{if .UserID}}
+                <a href="/create-post" class="empty-action">Créer un sujet</a>
+              {{else}}
+                <a href="/login" class="empty-action">Se connecter</a>
+              {{end}}
+
+              <a href="https://map.leagueoflegends.com/fr_FR/" target="_blank" rel="noopener noreferrer" class="empty-action secondary-map-action">
+                Voir la carte de Runeterra
+              </a>
+            </div>
           </div>
         {{end}}
       </section>
